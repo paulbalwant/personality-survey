@@ -185,6 +185,8 @@
             padding: 25px;
             background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
             border-radius: 15px;
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
 
         .result-header {
@@ -264,6 +266,26 @@
         .restart-btn {
             margin-top: 40px;
             text-align: center;
+        }
+
+        .save-options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .save-btn {
+            padding: 12px 30px;
+            font-size: 1em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .save-btn span {
+            font-size: 1.2em;
         }
 
         @media (max-width: 600px) {
@@ -943,6 +965,18 @@
             
             <div id="resultsContent"></div>
 
+            <div class="save-options">
+                <button class="btn save-btn" onclick="saveToPDF()">
+                    <span>📄</span> Save as PDF
+                </button>
+                <button class="btn save-btn" onclick="saveAsImage()">
+                    <span>📷</span> Save as Image
+                </button>
+                <button class="btn save-btn" onclick="shareResults()">
+                    <span>📤</span> Share
+                </button>
+            </div>
+
             <div class="restart-btn">
                 <button class="btn" onclick="restartSurvey()">Take Survey Again</button>
             </div>
@@ -1121,6 +1155,237 @@
             document.getElementById('results').classList.add('hidden');
             document.getElementById('page1').classList.remove('hidden');
             window.scrollTo(0, 0);
+        }
+
+        // Save as PDF using jsPDF and html2canvas
+        function saveToPDF() {
+            // Create a loading message
+            const originalContent = document.querySelector('.save-options').innerHTML;
+            document.querySelector('.save-options').innerHTML = '<p style="text-align: center; color: #667eea;">Generating PDF...</p>';
+
+            // Load required libraries if not already loaded
+            loadPDFLibraries().then(() => {
+                generatePDF(originalContent);
+            }).catch(error => {
+                console.error('Error loading libraries:', error);
+                document.querySelector('.save-options').innerHTML = originalContent;
+                alert('Error loading PDF library. Please try "Save as Image" instead.');
+            });
+        }
+
+        function loadPDFLibraries() {
+            return new Promise((resolve, reject) => {
+                // Check if jsPDF is loaded
+                if (typeof jspdf === 'undefined') {
+                    const script1 = document.createElement('script');
+                    script1.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+                    script1.onload = () => {
+                        // Load html2canvas
+                        if (typeof html2canvas === 'undefined') {
+                            const script2 = document.createElement('script');
+                            script2.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+                            script2.onload = () => resolve();
+                            script2.onerror = () => reject(new Error('Failed to load html2canvas'));
+                            document.head.appendChild(script2);
+                        } else {
+                            resolve();
+                        }
+                    };
+                    script1.onerror = () => reject(new Error('Failed to load jsPDF'));
+                    document.head.appendChild(script1);
+                } else if (typeof html2canvas === 'undefined') {
+                    const script2 = document.createElement('script');
+                    script2.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+                    script2.onload = () => resolve();
+                    script2.onerror = () => reject(new Error('Failed to load html2canvas'));
+                    document.head.appendChild(script2);
+                } else {
+                    resolve();
+                }
+            });
+        }
+
+        function generatePDF(originalContent) {
+            // Temporarily hide the save buttons and restart button for cleaner PDF
+            const saveOptions = document.querySelector('.save-options');
+            const restartBtn = document.querySelector('.restart-btn');
+            saveOptions.style.display = 'none';
+            restartBtn.style.display = 'none';
+            
+            const element = document.getElementById('results');
+            
+            html2canvas(element, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                logging: false,
+                windowWidth: 800,
+                windowHeight: element.scrollHeight + 100
+            }).then(canvas => {
+                const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                
+                // Using jsPDF
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF({
+                    orientation: 'portrait',
+                    unit: 'mm',
+                    format: 'a4'
+                });
+                
+                const imgWidth = 210; // A4 width in mm
+                const pageHeight = 297; // A4 height in mm
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                let heightLeft = imgHeight;
+                let position = 0;
+                
+                // Add first page
+                pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+                
+                // Add additional pages if needed
+                while (heightLeft > 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'JPEG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+                
+                pdf.save('personality-results.pdf');
+                
+                // Restore the buttons
+                saveOptions.style.display = 'flex';
+                restartBtn.style.display = 'block';
+                document.querySelector('.save-options').innerHTML = originalContent;
+            }).catch(error => {
+                console.error('PDF generation error:', error);
+                saveOptions.style.display = 'flex';
+                restartBtn.style.display = 'block';
+                document.querySelector('.save-options').innerHTML = originalContent;
+                alert('There was an error generating the PDF. Please try "Save as Image" instead.');
+            });
+        }
+
+        // Save as Image using html2canvas
+        function saveAsImage() {
+            // Create a loading message
+            const originalContent = document.querySelector('.save-options').innerHTML;
+            document.querySelector('.save-options').innerHTML = '<p style="text-align: center; color: #667eea;">Generating image...</p>';
+
+            // Load html2canvas library if not already loaded
+            if (typeof html2canvas === 'undefined') {
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+                script.onload = function() {
+                    generateImage(originalContent);
+                };
+                document.head.appendChild(script);
+            } else {
+                generateImage(originalContent);
+            }
+        }
+
+        function generateImage(originalContent) {
+            const element = document.getElementById('results');
+            
+            html2canvas(element, {
+                scale: 2,
+                backgroundColor: '#ffffff',
+                logging: false
+            }).then(canvas => {
+                // Convert canvas to blob
+                canvas.toBlob(function(blob) {
+                    // Create download link
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.download = 'personality-results.png';
+                    link.href = url;
+                    link.click();
+                    URL.revokeObjectURL(url);
+                    
+                    document.querySelector('.save-options').innerHTML = originalContent;
+                });
+            });
+        }
+
+        // Share results using Web Share API (great for mobile)
+        function shareResults() {
+            // First, generate a text summary of results
+            const scores = {
+                'Extraversion': calculateDimensionScore('Extraversion'),
+                'Agreeableness': calculateDimensionScore('Agreeableness'),
+                'Conscientiousness': calculateDimensionScore('Conscientiousness'),
+                'Neuroticism': calculateDimensionScore('Neuroticism'),
+                'Openness': calculateDimensionScore('Openness')
+            };
+
+            const shareText = `My Big Five Personality Results:
+
+Extraversion: ${scores.Extraversion}/20 (Avg: 13)
+Agreeableness: ${scores.Agreeableness}/20 (Avg: 16)
+Conscientiousness: ${scores.Conscientiousness}/20 (Avg: 13.5)
+Neuroticism: ${scores.Neuroticism}/20 (Avg: 10)
+Openness: ${scores.Openness}/20 (Avg: 15)`;
+
+            // Check if Web Share API is supported
+            if (navigator.share) {
+                navigator.share({
+                    title: 'My Personality Results',
+                    text: shareText
+                }).catch(err => {
+                    // User cancelled or error occurred
+                    if (err.name !== 'AbortError') {
+                        copyToClipboard(shareText);
+                    }
+                });
+            } else {
+                // Fallback: copy to clipboard
+                copyToClipboard(shareText);
+            }
+        }
+
+        function copyToClipboard(text) {
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Results copied to clipboard! You can now paste them anywhere.');
+                }).catch(() => {
+                    alert('Unable to copy. Please take a screenshot instead.');
+                });
+            } else {
+                // Older fallback method
+                const textArea = document.createElement('textarea');
+                textArea.value = text;
+                textArea.style.position = 'fixed';
+                textArea.style.left = '-999999px';
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    alert('Results copied to clipboard! You can now paste them anywhere.');
+                } catch (err) {
+                    alert('Unable to copy. Please take a screenshot instead.');
+                }
+                document.body.removeChild(textArea);
+            }
+        }
+
+        function calculateDimensionScore(dimension) {
+            const scoredResponses = {};
+            for (let i = 1; i <= 20; i++) {
+                if (reverseItems.includes(i)) {
+                    scoredResponses[`q${i}`] = reverseScore(responses[`q${i}`]);
+                } else {
+                    scoredResponses[`q${i}`] = responses[`q${i}`];
+                }
+            }
+
+            const dimensionScores = {
+                'Extraversion': scoredResponses.q1 + scoredResponses.q6 + scoredResponses.q11 + scoredResponses.q16,
+                'Agreeableness': scoredResponses.q2 + scoredResponses.q7 + scoredResponses.q12 + scoredResponses.q17,
+                'Conscientiousness': scoredResponses.q3 + scoredResponses.q8 + scoredResponses.q13 + scoredResponses.q18,
+                'Neuroticism': scoredResponses.q4 + scoredResponses.q9 + scoredResponses.q14 + scoredResponses.q19,
+                'Openness': scoredResponses.q5 + scoredResponses.q10 + scoredResponses.q15 + scoredResponses.q20
+            };
+
+            return dimensionScores[dimension];
         }
     </script>
 </body>
