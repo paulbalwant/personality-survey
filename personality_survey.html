@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Big Five Personality Survey</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 50px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .question {
+            margin-bottom: 35px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            transition: transform 0.2s ease;
+        }
+
+        .question:hover {
+            transform: translateX(5px);
+        }
+
+        .question-text {
+            font-size: 1.15em;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .option {
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .option input[type="radio"] {
+            display: none;
+        }
+
+        .option label {
+            display: block;
+            padding: 15px 10px;
+            text-align: center;
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+
+        .option input[type="radio"]:checked + label {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.05);
+        }
+
+        .option label:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .scale-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #666;
+            font-style: italic;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .btn {
+            padding: 15px 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Results styles */
+        .results {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .result-item {
+            margin-bottom: 40px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .dimension-name {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .score-display {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #764ba2;
+        }
+
+        .comparison {
+            font-size: 1em;
+            color: #555;
+            margin-bottom: 15px;
+        }
+
+        .bar-container {
+            width: 100%;
+            height: 40px;
+            background: #e0e0e0;
+            border-radius: 20px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            transition: width 1s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: white;
+            font-weight: bold;
+        }
+
+        .norm-marker {
+            position: absolute;
+            top: 0;
+            height: 100%;
+            width: 3px;
+            background: #ff6b6b;
+            z-index: 10;
+        }
+
+        .norm-label {
+            position: absolute;
+            top: -25px;
+            font-size: 0.85em;
+            color: #ff6b6b;
+            font-weight: bold;
+            transform: translateX(-50%);
+        }
+
+        .interpretation {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            font-size: 0.95em;
+            color: #555;
+        }
+
+        .restart-btn {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .options {
+                flex-direction: column;
+            }
+
+            .option {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Survey Pages -->
+        <div id="page1" class="page">
+            <h1>Personality Survey</h1>
+            <p class="subtitle">Please rate how accurately each statement describes you</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 25%"></div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">1. I am the life of the party.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q1_1" name="q1" value="1">
+                        <label for="q1_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q1_2" name="q1" value="2">
+                        <label for="q1_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q1_3" name="q1" value="3">
+                        <label for="q1_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q1_4" name="q1" value="4">
+                        <label for="q1_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q1_5" name="q1" value="5">
+                        <label for="q1_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">2. I sympathize with others' feelings.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q2_1" name="q2" value="1">
+                        <label for="q2_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q2_2" name="q2" value="2">
+                        <label for="q2_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q2_3" name="q2" value="3">
+                        <label for="q2_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q2_4" name="q2" value="4">
+                        <label for="q2_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q2_5" name="q2" value="5">
+                        <label for="q2_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">3. I get chores done right away.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q3_1" name="q3" value="1">
+                        <label for="q3_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q3_2" name="q3" value="2">
+                        <label for="q3_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q3_3" name="q3" value="3">
+                        <label for="q3_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q3_4" name="q3" value="4">
+                        <label for="q3_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q3_5" name="q3" value="5">
+                        <label for="q3_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">4. I have frequent mood swings.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q4_1" name="q4" value="1">
+                        <label for="q4_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q4_2" name="q4" value="2">
+                        <label for="q4_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q4_3" name="q4" value="3">
+                        <label for="q4_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q4_4" name="q4" value="4">
+                        <label for="q4_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q4_5" name="q4" value="5">
+                        <label for="q4_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">5. I have a vivid imagination.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q5_1" name="q5" value="1">
+                        <label for="q5_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q5_2" name="q5" value="2">
+                        <label for="q5_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q5_3" name="q5" value="3">
+                        <label for="q5_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q5_4" name="q5" value="4">
+                        <label for="q5_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q5_5" name="q5" value="5">
+                        <label for="q5_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn" onclick="nextPage(2)">Next</button>
+            </div>
+        </div>
+
+        <div id="page2" class="page hidden">
+            <h1>Personality Survey</h1>
+            <p class="subtitle">Please rate how accurately each statement describes you</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 50%"></div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">6. I don't talk a lot.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q6_1" name="q6" value="1">
+                        <label for="q6_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q6_2" name="q6" value="2">
+                        <label for="q6_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q6_3" name="q6" value="3">
+                        <label for="q6_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q6_4" name="q6" value="4">
+                        <label for="q6_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q6_5" name="q6" value="5">
+                        <label for="q6_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">7. I am not interested in other people's problems.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q7_1" name="q7" value="1">
+                        <label for="q7_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q7_2" name="q7" value="2">
+                        <label for="q7_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q7_3" name="q7" value="3">
+                        <label for="q7_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q7_4" name="q7" value="4">
+                        <label for="q7_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q7_5" name="q7" value="5">
+                        <label for="q7_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">8. I often forget to put things back in their proper place.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q8_1" name="q8" value="1">
+                        <label for="q8_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q8_2" name="q8" value="2">
+                        <label for="q8_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q8_3" name="q8" value="3">
+                        <label for="q8_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q8_4" name="q8" value="4">
+                        <label for="q8_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q8_5" name="q8" value="5">
+                        <label for="q8_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">9. I am relaxed most of the time.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q9_1" name="q9" value="1">
+                        <label for="q9_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q9_2" name="q9" value="2">
+                        <label for="q9_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q9_3" name="q9" value="3">
+                        <label for="q9_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q9_4" name="q9" value="4">
+                        <label for="q9_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q9_5" name="q9" value="5">
+                        <label for="q9_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">10. I am not interested in abstract ideas.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q10_1" name="q10" value="1">
+                        <label for="q10_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q10_2" name="q10" value="2">
+                        <label for="q10_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q10_3" name="q10" value="3">
+                        <label for="q10_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q10_4" name="q10" value="4">
+                        <label for="q10_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q10_5" name="q10" value="5">
+                        <label for="q10_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn" onclick="nextPage(3)">Next</button>
+            </div>
+        </div>
+
+        <div id="page3" class="page hidden">
+            <h1>Personality Survey</h1>
+            <p class="subtitle">Please rate how accurately each statement describes you</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 75%"></div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">11. I talk to a lot of different people at parties.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q11_1" name="q11" value="1">
+                        <label for="q11_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q11_2" name="q11" value="2">
+                        <label for="q11_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q11_3" name="q11" value="3">
+                        <label for="q11_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q11_4" name="q11" value="4">
+                        <label for="q11_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q11_5" name="q11" value="5">
+                        <label for="q11_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">12. I feel others' emotions.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q12_1" name="q12" value="1">
+                        <label for="q12_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q12_2" name="q12" value="2">
+                        <label for="q12_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q12_3" name="q12" value="3">
+                        <label for="q12_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q12_4" name="q12" value="4">
+                        <label for="q12_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q12_5" name="q12" value="5">
+                        <label for="q12_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">13. I like order.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q13_1" name="q13" value="1">
+                        <label for="q13_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q13_2" name="q13" value="2">
+                        <label for="q13_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q13_3" name="q13" value="3">
+                        <label for="q13_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q13_4" name="q13" value="4">
+                        <label for="q13_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q13_5" name="q13" value="5">
+                        <label for="q13_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">14. I get upset easily.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q14_1" name="q14" value="1">
+                        <label for="q14_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q14_2" name="q14" value="2">
+                        <label for="q14_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q14_3" name="q14" value="3">
+                        <label for="q14_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q14_4" name="q14" value="4">
+                        <label for="q14_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q14_5" name="q14" value="5">
+                        <label for="q14_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">15. I have difficulty understanding abstract ideas.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q15_1" name="q15" value="1">
+                        <label for="q15_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q15_2" name="q15" value="2">
+                        <label for="q15_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q15_3" name="q15" value="3">
+                        <label for="q15_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q15_4" name="q15" value="4">
+                        <label for="q15_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q15_5" name="q15" value="5">
+                        <label for="q15_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn" onclick="nextPage(4)">Next</button>
+            </div>
+        </div>
+
+        <div id="page4" class="page hidden">
+            <h1>Personality Survey</h1>
+            <p class="subtitle">Please rate how accurately each statement describes you</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 100%"></div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">16. I keep in the background.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q16_1" name="q16" value="1">
+                        <label for="q16_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q16_2" name="q16" value="2">
+                        <label for="q16_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q16_3" name="q16" value="3">
+                        <label for="q16_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q16_4" name="q16" value="4">
+                        <label for="q16_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q16_5" name="q16" value="5">
+                        <label for="q16_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">17. I am not really interested in others.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q17_1" name="q17" value="1">
+                        <label for="q17_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q17_2" name="q17" value="2">
+                        <label for="q17_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q17_3" name="q17" value="3">
+                        <label for="q17_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q17_4" name="q17" value="4">
+                        <label for="q17_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q17_5" name="q17" value="5">
+                        <label for="q17_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">18. I make a mess of things.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q18_1" name="q18" value="1">
+                        <label for="q18_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q18_2" name="q18" value="2">
+                        <label for="q18_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q18_3" name="q18" value="3">
+                        <label for="q18_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q18_4" name="q18" value="4">
+                        <label for="q18_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q18_5" name="q18" value="5">
+                        <label for="q18_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">19. I seldom feel blue.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q19_1" name="q19" value="1">
+                        <label for="q19_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q19_2" name="q19" value="2">
+                        <label for="q19_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q19_3" name="q19" value="3">
+                        <label for="q19_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q19_4" name="q19" value="4">
+                        <label for="q19_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q19_5" name="q19" value="5">
+                        <label for="q19_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="question">
+                <div class="question-text">20. I do not have a good imagination.</div>
+                <div class="options">
+                    <div class="option">
+                        <input type="radio" id="q20_1" name="q20" value="1">
+                        <label for="q20_1">1</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q20_2" name="q20" value="2">
+                        <label for="q20_2">2</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q20_3" name="q20" value="3">
+                        <label for="q20_3">3</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q20_4" name="q20" value="4">
+                        <label for="q20_4">4</label>
+                    </div>
+                    <div class="option">
+                        <input type="radio" id="q20_5" name="q20" value="5">
+                        <label for="q20_5">5</label>
+                    </div>
+                </div>
+                <div class="scale-labels">
+                    <span>Very Inaccurate</span>
+                    <span>Very Accurate</span>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn" onclick="calculateResults()">See Results</button>
+            </div>
+        </div>
+
+        <!-- Results Page -->
+        <div id="results" class="page hidden">
+            <h1>Your Personality Results</h1>
+            <p class="subtitle">Based on the Big Five Personality Model</p>
+            
+            <div id="resultsContent"></div>
+
+            <div class="restart-btn">
+                <button class="btn" onclick="restartSurvey()">Take Survey Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Store responses
+        const responses = {};
+
+        // Items that need to be reverse scored (subtract from 6)
+        const reverseItems = [6, 7, 8, 9, 10, 15, 16, 17, 18, 19, 20];
+
+        // Benchmark scores
+        const benchmarks = {
+            'Extraversion': 13,
+            'Agreeableness': 16,
+            'Conscientiousness': 13.5,
+            'Neuroticism': 10,
+            'Openness': 15
+        };
+
+        function nextPage(pageNum) {
+            // Validate current page
+            const currentPage = pageNum - 1;
+            const startQuestion = (currentPage - 1) * 5 + 1;
+            const endQuestion = startQuestion + 4;
+
+            for (let i = startQuestion; i <= endQuestion; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (!selected) {
+                    alert(`Please answer question ${i} before continuing.`);
+                    return;
+                }
+                responses[`q${i}`] = parseInt(selected.value);
+            }
+
+            // Hide current page and show next
+            document.getElementById(`page${currentPage}`).classList.add('hidden');
+            document.getElementById(`page${pageNum}`).classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+
+        function reverseScore(value) {
+            return 6 - value;
+        }
+
+        function calculateResults() {
+            // Validate last page
+            for (let i = 16; i <= 20; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (!selected) {
+                    alert(`Please answer question ${i} before continuing.`);
+                    return;
+                }
+                responses[`q${i}`] = parseInt(selected.value);
+            }
+
+            // Apply reverse scoring
+            const scoredResponses = {};
+            for (let i = 1; i <= 20; i++) {
+                if (reverseItems.includes(i)) {
+                    scoredResponses[`q${i}`] = reverseScore(responses[`q${i}`]);
+                } else {
+                    scoredResponses[`q${i}`] = responses[`q${i}`];
+                }
+            }
+
+            // Calculate dimension scores
+            const scores = {
+                'Extraversion': scoredResponses.q1 + scoredResponses.q6 + scoredResponses.q11 + scoredResponses.q16,
+                'Agreeableness': scoredResponses.q2 + scoredResponses.q7 + scoredResponses.q12 + scoredResponses.q17,
+                'Conscientiousness': scoredResponses.q3 + scoredResponses.q8 + scoredResponses.q13 + scoredResponses.q18,
+                'Neuroticism': scoredResponses.q4 + scoredResponses.q9 + scoredResponses.q14 + scoredResponses.q19,
+                'Openness': scoredResponses.q5 + scoredResponses.q10 + scoredResponses.q15 + scoredResponses.q20
+            };
+
+            displayResults(scores);
+        }
+
+        function getInterpretation(dimension, score, benchmark) {
+            const diff = score - benchmark;
+            let level, description;
+
+            if (Math.abs(diff) <= 2) {
+                level = "Average";
+            } else if (diff > 2) {
+                level = "Above Average";
+            } else {
+                level = "Below Average";
+            }
+
+            const interpretations = {
+                'Extraversion': {
+                    'Above Average': 'You tend to be outgoing, sociable, and energized by social interactions. You likely enjoy being around people and are comfortable in social settings.',
+                    'Average': 'You have a balanced approach to social situations, sometimes enjoying company and other times preferring solitude.',
+                    'Below Average': 'You tend to be more reserved and introspective. You may prefer smaller groups or one-on-one interactions over large social gatherings.'
+                },
+                'Agreeableness': {
+                    'Above Average': 'You are compassionate, cooperative, and value harmony in relationships. You tend to be trusting and empathetic toward others.',
+                    'Average': 'You balance being cooperative with standing your ground when necessary. You can be both compassionate and assertive.',
+                    'Below Average': 'You tend to be more analytical and questioning in your approach to others. You may prioritize logic over emotions in decision-making.'
+                },
+                'Conscientiousness': {
+                    'Above Average': 'You are organized, responsible, and goal-oriented. You likely plan ahead and follow through on commitments.',
+                    'Average': 'You balance structure with flexibility, sometimes being organized and other times more spontaneous.',
+                    'Below Average': 'You tend to be more spontaneous and flexible. You may prefer to go with the flow rather than follow strict schedules.'
+                },
+                'Neuroticism': {
+                    'Above Average': 'You may experience emotions more intensely and be more sensitive to stress. This can make you more aware of potential problems.',
+                    'Average': 'You experience a typical range of emotional responses and can usually manage stress effectively.',
+                    'Below Average': 'You tend to be emotionally stable and calm. You likely handle stress well and maintain composure in challenging situations.'
+                },
+                'Openness': {
+                    'Above Average': 'You are imaginative, curious, and enjoy exploring new ideas and experiences. You likely appreciate art, creativity, and intellectual pursuits.',
+                    'Average': 'You balance practicality with curiosity, sometimes enjoying new experiences and other times preferring the familiar.',
+                    'Below Average': 'You tend to be practical and prefer concrete, tangible information. You may favor tradition and routine over novelty.'
+                }
+            };
+
+            return `<strong>${level}:</strong> ${interpretations[dimension][level]}`;
+        }
+
+        function displayResults(scores) {
+            document.getElementById('page4').classList.add('hidden');
+            document.getElementById('results').classList.remove('hidden');
+
+            let html = '';
+
+            for (const [dimension, score] of Object.entries(scores)) {
+                const benchmark = benchmarks[dimension];
+                const percentage = (score / 20) * 100;
+                const benchmarkPercentage = (benchmark / 20) * 100;
+                const interpretation = getInterpretation(dimension, score, benchmark);
+
+                html += `
+                    <div class="result-item">
+                        <div class="result-header">
+                            <div class="dimension-name">${dimension}</div>
+                            <div class="score-display">${score}/20</div>
+                        </div>
+                        <div class="comparison">
+                            Average score: ${benchmark}
+                        </div>
+                        <div class="bar-container">
+                            <div class="norm-marker" style="left: ${benchmarkPercentage}%">
+                                <div class="norm-label">Avg</div>
+                            </div>
+                            <div class="bar-fill" style="width: ${percentage}%">
+                                ${score}
+                            </div>
+                        </div>
+                        <div class="interpretation">
+                            ${interpretation}
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('resultsContent').innerHTML = html;
+            window.scrollTo(0, 0);
+        }
+
+        function restartSurvey() {
+            // Clear all responses
+            for (let key in responses) {
+                delete responses[key];
+            }
+
+            // Uncheck all radio buttons
+            document.querySelectorAll('input[type="radio"]').forEach(radio => {
+                radio.checked = false;
+            });
+
+            // Show first page
+            document.getElementById('results').classList.add('hidden');
+            document.getElementById('page1').classList.remove('hidden');
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
